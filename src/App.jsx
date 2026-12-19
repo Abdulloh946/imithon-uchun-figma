@@ -31,7 +31,13 @@ function ScrollToTop() {
 }
 
 function StoreShell({ children }) {
-  return <><Header />{children}<Footer /></>;
+  return (
+    <>
+      <Header />
+      {children}
+      <Footer />
+    </>
+  );
 }
 
 export default function App() {
@@ -39,20 +45,118 @@ export default function App() {
     <>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<StoreShell><Home /></StoreShell>} />
-        <Route path="/products" element={<StoreShell><Products /></StoreShell>} />
-        <Route path="/categories" element={<StoreShell><Products /></StoreShell>} />
-        <Route path="/product/:id" element={<StoreShell><ProductDetail /></StoreShell>} />
-        <Route path="/cart" element={<StoreShell><Cart /></StoreShell>} />
-        <Route path="/wishlist" element={<StoreShell><Wishlist /></StoreShell>} />
-        <Route path="/compare" element={<StoreShell><Compare /></StoreShell>} />
-        <Route path="/pc-builder" element={<StoreShell><PCBuilder /></StoreShell>} />
-        <Route path="/checkout" element={<StoreShell><Checkout /></StoreShell>} />
-        <Route path="/about" element={<StoreShell><InfoPage type="about" /></StoreShell>} />
-        <Route path="/contact" element={<StoreShell><InfoPage type="contact" /></StoreShell>} />
-        <Route path="/blog" element={<StoreShell><InfoPage type="blog" /></StoreShell>} />
-        <Route path="/faq" element={<StoreShell><InfoPage type="faq" /></StoreShell>} />
-        <Route path="/login" element={<StoreShell><InfoPage type="login" /></StoreShell>} />
+        <Route
+          path="/"
+          element={
+            <StoreShell>
+              <Home />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/products"
+          element={
+            <StoreShell>
+              <Products />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/categories"
+          element={
+            <StoreShell>
+              <Products />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/product/:id"
+          element={
+            <StoreShell>
+              <ProductDetail />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/cart"
+          element={
+            <StoreShell>
+              <Cart />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/wishlist"
+          element={
+            <StoreShell>
+              <Wishlist />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/compare"
+          element={
+            <StoreShell>
+              <Compare />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/pc-builder"
+          element={
+            <StoreShell>
+              <PCBuilder />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            <StoreShell>
+              <Checkout />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <StoreShell>
+              <InfoPage type="about" />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/contact"
+          element={
+            <StoreShell>
+              <InfoPage type="contact" />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/blog"
+          element={
+            <StoreShell>
+              <InfoPage type="blog" />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/faq"
+          element={
+            <StoreShell>
+              <InfoPage type="faq" />
+            </StoreShell>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <StoreShell>
+              <InfoPage type="login" />
+            </StoreShell>
+          }
+        />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Dashboard />} />
@@ -63,7 +167,14 @@ export default function App() {
           <Route path="messages" element={<AdminMessages />} />
           <Route path="settings" element={<AdminSettings />} />
         </Route>
-        <Route path="*" element={<StoreShell><NotFound /></StoreShell>} />
+        <Route
+          path="*"
+          element={
+            <StoreShell>
+              <NotFound />
+            </StoreShell>
+          }
+        />
       </Routes>
     </>
   );

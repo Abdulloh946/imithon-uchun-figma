@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useState,
+} from "react";
 import { initialProducts } from "../data/initialProducts";
 
 const StoreContext = createContext(null);
@@ -11,7 +19,8 @@ const read = (key, fallback) => {
   }
 };
 
-const normalizeName = (name = "") => String(name).trim().replace(/\s+/g, " ").toLocaleLowerCase();
+const normalizeName = (name = "") =>
+  String(name).trim().replace(/\s+/g, " ").toLocaleLowerCase();
 const normalizeImage = (image = "") => {
   try {
     const url = new URL(String(image), window.location.origin);
@@ -29,7 +38,8 @@ const uniqueProducts = (items = []) => {
     const nameKey = normalizeName(item?.name);
     const imageKey = normalizeImage(item?.image);
 
-    if (!nameKey || !imageKey || names.has(nameKey) || images.has(imageKey)) return false;
+    if (!nameKey || !imageKey || names.has(nameKey) || images.has(imageKey))
+      return false;
 
     names.add(nameKey);
     images.add(imageKey);
@@ -42,15 +52,21 @@ function cartReducer(state, action) {
     case "ADD": {
       const found = state.find((item) => item.id === action.product.id);
       return found
-        ? state.map((item) => item.id === action.product.id ? { ...item, qty: item.qty + 1 } : item)
+        ? state.map((item) =>
+            item.id === action.product.id
+              ? { ...item, qty: item.qty + 1 }
+              : item,
+          )
         : [...state, { ...action.product, qty: 1 }];
     }
     case "REMOVE":
       return state.filter((item) => item.id !== action.id);
     case "UPDATE_QTY":
-      return state.map((item) => item.id === action.id
-        ? { ...item, qty: Math.max(1, Number(action.qty) || 1) }
-        : item);
+      return state.map((item) =>
+        item.id === action.id
+          ? { ...item, qty: Math.max(1, Number(action.qty) || 1) }
+          : item,
+      );
     case "CLEAR":
       return [];
     case "RESTORE":
@@ -61,8 +77,12 @@ function cartReducer(state, action) {
 }
 
 export function StoreProvider({ children }) {
-  const [products, setProducts] = useState(() => uniqueProducts(read("pcm_products", initialProducts)));
-  const [cart, dispatchCart] = useReducer(cartReducer, undefined, () => read("pcm_cart", []));
+  const [products, setProducts] = useState(() =>
+    uniqueProducts(read("pcm_products", initialProducts)),
+  );
+  const [cart, dispatchCart] = useReducer(cartReducer, undefined, () =>
+    read("pcm_cart", []),
+  );
   const [wishlist, setWishlist] = useState(() => read("pcm_wishlist", []));
   const [compare, setCompare] = useState(() => read("pcm_compare", []));
   const [orders, setOrders] = useState(() => read("pcm_orders", []));
@@ -71,10 +91,14 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     if (localStorage.getItem("pcm_products_seed_v4")) return;
 
-    setProducts(current => uniqueProducts([
-      ...current,
-      ...initialProducts.filter(product => !current.some(item => item.id === product.id))
-    ]));
+    setProducts((current) =>
+      uniqueProducts([
+        ...current,
+        ...initialProducts.filter(
+          (product) => !current.some((item) => item.id === product.id),
+        ),
+      ]),
+    );
 
     localStorage.setItem("pcm_products_seed_v4", "true");
   }, []);
@@ -120,91 +144,137 @@ export function StoreProvider({ children }) {
   }, []);
 
   const toggleWishlist = useCallback((product) => {
-    setWishlist(current => current.some(item => item.id === product.id)
-      ? current.filter(item => item.id !== product.id)
-      : [...current, product]);
+    setWishlist((current) =>
+      current.some((item) => item.id === product.id)
+        ? current.filter((item) => item.id !== product.id)
+        : [...current, product],
+    );
   }, []);
 
   const toggleCompare = useCallback((product) => {
-    setCompare(current => current.some(item => item.id === product.id)
-      ? current.filter(item => item.id !== product.id)
-      : current.length >= 4 ? current : [...current, product]);
+    setCompare((current) =>
+      current.some((item) => item.id === product.id)
+        ? current.filter((item) => item.id !== product.id)
+        : current.length >= 4
+          ? current
+          : [...current, product],
+    );
   }, []);
 
-  const addProduct = useCallback((product) => {
-    const nameKey = normalizeName(product.name);
-    const imageKey = normalizeImage(product.image);
-    const duplicate = products.some(item =>
-      normalizeName(item.name) === nameKey || normalizeImage(item.image) === imageKey
-    );
+  const addProduct = useCallback(
+    (product) => {
+      const nameKey = normalizeName(product.name);
+      const imageKey = normalizeImage(product.image);
+      const duplicate = products.some(
+        (item) =>
+          normalizeName(item.name) === nameKey ||
+          normalizeImage(item.image) === imageKey,
+      );
 
-    if (!nameKey || !imageKey || duplicate) return false;
+      if (!nameKey || !imageKey || duplicate) return false;
 
-    setProducts(current => uniqueProducts([{ ...product, id: Date.now() }, ...current]));
-    return true;
-  }, [products]);
+      setProducts((current) =>
+        uniqueProducts([{ ...product, id: Date.now() }, ...current]),
+      );
+      return true;
+    },
+    [products],
+  );
 
-  const updateProduct = useCallback((product) => {
-    const nameKey = normalizeName(product.name);
-    const imageKey = normalizeImage(product.image);
-    const duplicate = products.some(item =>
-      item.id !== product.id &&
-      (normalizeName(item.name) === nameKey || normalizeImage(item.image) === imageKey)
-    );
+  const updateProduct = useCallback(
+    (product) => {
+      const nameKey = normalizeName(product.name);
+      const imageKey = normalizeImage(product.image);
+      const duplicate = products.some(
+        (item) =>
+          item.id !== product.id &&
+          (normalizeName(item.name) === nameKey ||
+            normalizeImage(item.image) === imageKey),
+      );
 
-    if (!nameKey || !imageKey || duplicate) return false;
+      if (!nameKey || !imageKey || duplicate) return false;
 
-    setProducts(current => uniqueProducts(current.map(item => item.id === product.id ? product : item)));
-    return true;
-  }, [products]);
+      setProducts((current) =>
+        uniqueProducts(
+          current.map((item) => (item.id === product.id ? product : item)),
+        ),
+      );
+      return true;
+    },
+    [products],
+  );
 
   const deleteProduct = useCallback((id) => {
-    setProducts(current => current.filter(item => item.id !== id));
+    setProducts((current) => current.filter((item) => item.id !== id));
   }, []);
 
-  const createOrder = useCallback((order) => {
-    const newOrder = {
-      ...order,
-      id: `PCM-${Date.now().toString().slice(-7)}`,
-      date: new Date().toISOString(),
-      status: "Yangi"
-    };
-    setOrders(current => [newOrder, ...current]);
-    clearCart();
-    return newOrder;
-  }, [clearCart]);
+  const createOrder = useCallback(
+    (order) => {
+      const newOrder = {
+        ...order,
+        id: `PCM-${Date.now().toString().slice(-7)}`,
+        date: new Date().toISOString(),
+        status: "Yangi",
+      };
+      setOrders((current) => [newOrder, ...current]);
+      clearCart();
+      return newOrder;
+    },
+    [clearCart],
+  );
 
   const updateOrder = useCallback((id, status) => {
-    setOrders(current => current.map(order => order.id === id ? { ...order, status } : order));
+    setOrders((current) =>
+      current.map((order) => (order.id === id ? { ...order, status } : order)),
+    );
   }, []);
 
-  const value = useMemo(() => ({
-    products,
-    cart,
-    wishlist,
-    compare,
-    orders,
-    messages,
-    setMessages,
-    addToCart,
-    removeFromCart,
-    updateQty,
-    clearCart,
-    toggleWishlist,
-    toggleCompare,
-    addProduct,
-    updateProduct,
-    deleteProduct,
-    createOrder,
-    updateOrder,
-    setProducts
-  }), [
-    products, cart, wishlist, compare, orders, messages,
-    addToCart, removeFromCart, updateQty, clearCart, toggleWishlist,
-    toggleCompare, addProduct, updateProduct, deleteProduct, createOrder, updateOrder
-  ]);
+  const value = useMemo(
+    () => ({
+      products,
+      cart,
+      wishlist,
+      compare,
+      orders,
+      messages,
+      setMessages,
+      addToCart,
+      removeFromCart,
+      updateQty,
+      clearCart,
+      toggleWishlist,
+      toggleCompare,
+      addProduct,
+      updateProduct,
+      deleteProduct,
+      createOrder,
+      updateOrder,
+      setProducts,
+    }),
+    [
+      products,
+      cart,
+      wishlist,
+      compare,
+      orders,
+      messages,
+      addToCart,
+      removeFromCart,
+      updateQty,
+      clearCart,
+      toggleWishlist,
+      toggleCompare,
+      addProduct,
+      updateProduct,
+      deleteProduct,
+      createOrder,
+      updateOrder,
+    ],
+  );
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+  return (
+    <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+  );
 }
 
 export const useStore = () => useContext(StoreContext);
